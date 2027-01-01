@@ -13,7 +13,7 @@ class ExtensionTest {
         id = "echo_lyrics_genius"
         packageId = "dev.brahmkshatriya.echo.extension.echo_lyrics_genius"
         name = "Genius"
-        version = "1.1.0"
+        version = "1.1.1"
         permissions { http("genius.com") }
     }
 

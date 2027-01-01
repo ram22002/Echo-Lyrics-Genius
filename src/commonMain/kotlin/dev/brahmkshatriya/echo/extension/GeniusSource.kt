@@ -48,7 +48,7 @@ internal class GeniusSource : LyricsSource {
                 Lyrics(
                     id = "genius:" + candidateId(url),
                     title = candidate.title,
-                    subtitle = candidate.artist + " • Genius (plain)",
+                    subtitle = candidate.artist + " • Plain",
                     content = null,
                     extras = mapOf("url" to url),
                 )
