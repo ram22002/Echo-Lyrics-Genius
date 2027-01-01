@@ -1,77 +1,50 @@
-# Genius lyrics for Echo
+# Genius Lyrics Extension for Echo Compose
 
-> **Status: PASSED.** Endpoint verified on 2026-11-26, unit tests and build green.
+<p align="center">
+  <img src="assets/icon.png" width="96" height="96" alt="Genius Logo" />
+</p>
 
-An independently installable [Echo](https://github.com/brahmkshatriya/echo) lyrics extension.
-One provider per repository, built on Echo's official `LyricsClient` API.
+<p align="center">
+  A Genius lyrics extension for <b>Echo Compose</b> (multiplatform Wasm/WASI <code>.ewasm</code>), powered by <a href="https://github.com/brahmkshatriya/echo"><b>Echo</b></a>.
+</p>
 
-| | |
-|---|---|
-| Extension id | `echo_lyrics_genius` |
-| Extension class | `dev.brahmkshatriya.echo.extension.GeniusExtension` |
-| Echo type | `lyrics` |
-| Repository | https://github.com/ram22002/Echo-Lyrics-Genius |
-| Licence | GPL-3.0 (see `LICENSE`, `NOTICE`) |
+<p align="center">
+  <a href="https://github.com/ram22002/Echo-Lyrics-Genius/releases/latest"><img src="https://img.shields.io/github/v/release/ram22002/Echo-Lyrics-Genius?color=red&label=Release" alt="Latest Release"></a>
+  <a href="https://github.com/ram22002/Echo-Lyrics-Genius/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/ram22002/Echo-Lyrics-Genius/build.yml?branch=main&label=Build" alt="Build Status"></a>
+  <a href="https://github.com/brahmkshatriya/echo"><img src="https://img.shields.io/badge/Echo-Compose%20Wasm-blue" alt="Echo Compose Extension"></a>
+</p>
 
-## What it does
+---
 
-Genius lyrics (plain text, no timestamps).
+## ✨ Features
 
-It returns candidate lyrics for the playing track, then loads the selected candidate as
-Echo's `Lyrics.Timed`, `Lyrics.WordByWord` or `Lyrics.Simple`. Playback is never touched:
-the extension only supplies timestamps, Echo handles seeking and the player.
+- **🎤 Genius Lyrics**: Genius lyrics (plain text, no timestamps).
+- **⏱️ Lyrics Format**: Plain-text lyrics, with lyric type shown directly in the candidate subtitle.
+- **🔒 Sandboxed Wasm/WASI**: Runs across Android, Desktop, iOS, and Web with allowlisted HTTP hosts (`genius.com`).
 
-## Upstream API
+---
 
-| Method | Endpoint | Parameters | Auth | Audit result |
-|---|---|---|---|---|
-| GET | https://genius.com/api/search/multi | q | none (Safari UA) | 200 |
-| GET | https://genius.com/{song-path} | - | none (Safari UA) | 200 (HTML) |
+## 📥 Installation
 
-No endpoint is invented. Every request in `GeniusSource.kt` matches the
-upstream behaviour recorded in the project audit
-(`docs/lyrics/PROVIDER_COMPATIBILITY_MATRIX.md`).
+### Option 1: Install from Release
 
-## Install
+1. Install **Echo Compose** (minimum extension version `0.1.0`).
+2. Go to the **[Latest Release](https://github.com/ram22002/Echo-Lyrics-Genius/releases/latest)** page.
+3. Download the `.ewasm` package (`echo_lyrics_genius-<version>.ewasm`).
+4. Open or import the downloaded `.ewasm` file in **Echo Compose**.
 
-1. Download the `.eapk` from this repository's Releases.
-2. In Echo: **Settings → Extensions → Install** and pick the file.
-3. Open a track, open lyrics, and select **Genius** as the source.
+### Option 2: Auto-Update Store URL
 
-Echo keeps one entry per lyrics extension, with its own enable switch and its position in
-the extension list. That is the provider list; one repository cannot add entries for the
-others.
+Add the lyrics extension store in **Echo Compose → Settings → Extensions → Add extension**:
 
-## Build
-
-```bash
-./gradlew :ext:test        # unit tests (offline)
-./gradlew :ext:shadowJar   # the extension plugin jar
-./gradlew :app:assembleDebug   # the .eapk (needs the Android SDK)
+```text
+https://raw.githubusercontent.com/ram22002/echo-extensions/main/echo_extensions.json
 ```
 
-Version metadata is derived from git: `version_code` is the commit count and `version` is
-`v<short hash>`, exactly like the official template.
+---
 
-## Test
+## 🙏 Credits & Acknowledgments
 
-* `./gradlew :ext:test` runs parser, matching and codec tests with fixtures only.
-* `./gradlew :ext:test -Decho.live=1` additionally runs `LiveApiTest`, which performs a
-  real request. It is skipped by default so CI stays deterministic and the upstream is not
-  polled on every push.
-
-## Settings
-
-This extension has no settings.
-
-## Limitations
-
-* Genius lyrics are plain text: there are no timestamps, and none are fabricated.
-* Echo has no field for translations or romanization; when a provider offers them they are merged into the line text behind a setting, or exposed in `Lyrics.extras`.
-* Echo stores one lyrics source per track. Automatic fallback between two installed lyrics extensions is decided by Echo, not by this extension.
-
-## Notes
-
-Written in Kotlin for Echo's extension API. The upstream service is not affiliated with
-this project; usage is subject to that service's terms and nothing here bypasses
-authentication, payment or DRM.
+- **[Echo](https://github.com/brahmkshatriya/echo)** by [Brahmkshatriya](https://github.com/brahmkshatriya)
+- **Genius** upstream lyrics service (not affiliated).
+- Licensed under **GPL-3.0** (see `LICENSE` and `NOTICE`).
