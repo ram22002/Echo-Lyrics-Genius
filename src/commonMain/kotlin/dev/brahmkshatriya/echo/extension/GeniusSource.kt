@@ -1,9 +1,8 @@
 package dev.brahmkshatriya.echo.extension
 
-import dev.brahmkshatriya.echo.common.models.Lyrics
-import dev.brahmkshatriya.echo.common.models.Track
-import dev.brahmkshatriya.echo.common.settings.Setting
-import dev.brahmkshatriya.echo.common.settings.Settings
+import dev.brahmkshatriya.echo.models.Lyrics
+import io.ktor.client.HttpClient
+import dev.brahmkshatriya.echo.models.Track
 
 /**
  * Genius. The mobile search API answers JSON, the song API no longer exposes lyrics, so the
@@ -17,13 +16,13 @@ internal class GeniusSource : LyricsSource {
 
     private val throttle = Throttle(500)
 
-    override suspend fun search(track: Track, settings: Settings?): List<Lyrics> {
+    override suspend fun search(http: HttpClient, track: Track, settings: LyricsSettings?): List<Lyrics> {
         val query = track.query()
         if (query.title.isBlank() || query.artist.isBlank()) return emptyList()
         val term = Http.encode(track.title + " " + query.artist)
         throttle.await()
         val body = runCatching {
-            Http.get("https://genius.com/api/search/multi?q=$term", HEADERS)
+            Http.get(http, "https://genius.com/api/search/multi?q=$term", HEADERS)
         }.getOrNull() ?: return emptyList()
         val sections = runCatching {
             Http.json(body).obj()?.obj("response")?.arr("sections").objects()
@@ -50,19 +49,19 @@ internal class GeniusSource : LyricsSource {
                     id = "genius:" + candidateId(url),
                     title = candidate.title,
                     subtitle = candidate.artist + " • Genius (plain)",
-                    lyrics = null,
+                    content = null,
                     extras = mapOf("url" to url),
                 )
             }
     }
 
-    override suspend fun load(lyrics: Lyrics, settings: Settings?): Lyrics {
+    override suspend fun load(http: HttpClient, lyrics: Lyrics, settings: LyricsSettings?): Lyrics {
         val url = lyrics.extras["url"] ?: throw LyricsException("Genius candidate is missing its page URL")
         throttle.await()
-        val html = Http.get(url, PAGE_HEADERS)
+        val html = Http.get(http, url, PAGE_HEADERS)
         val text = extractLyrics(html)
         if (text.isBlank()) throw LyricsException("Genius page had no lyrics containers")
-        return lyrics.copy(lyrics = plain(text))
+        return lyrics.copy(content = plain(text))
     }
 
     companion object {
@@ -82,8 +81,6 @@ internal class GeniusSource : LyricsSource {
             "Accept-Language" to "en-US,en;q=0.9",
             "Referer" to "https://genius.com/",
         )
-
-        fun settings(): List<Setting> = emptyList()
     }
 }
 
